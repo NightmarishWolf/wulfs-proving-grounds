@@ -20,7 +20,7 @@ You need JDK 17 or newer, and curl.
 
 This downloads the official Mindustry jar for the game build in `GAME_BUILD` and writes `out/wulfs-proving-grounds-<version>.jar`.
 
-To release, set the version in `mod.hjson` and push a matching tag, such as `v0.1.0`. GitHub Actions builds the jar and publishes the release.
+To release, set a new version in `mod.hjson` and push to main. GitHub Actions builds the jar and publishes the release.
 
 ## License
 GPL-3.0.

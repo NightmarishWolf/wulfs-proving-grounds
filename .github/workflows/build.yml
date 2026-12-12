@@ -24,7 +24,7 @@ jobs:
         run: ./build.sh
 
       - name: Check the tag matches mod.hjson
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         run: |
           VERSION=$(grep -o 'version: "[^"]*"' mod.hjson | cut -d'"' -f2)
           [ "$GITHUB_REF_NAME" = "v$VERSION" ] || { echo "tag $GITHUB_REF_NAME doesn't match version $VERSION"; exit 1; }
@@ -35,10 +35,12 @@ jobs:
           path: out/*.jar
 
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(grep -o 'version: "[^"]*"' mod.hjson | cut -d'"' -f2)
+          # a push to main with a version that has no release yet publishes it (a v<version> tag works too)
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION is already released"; exit 0; fi
           cp out/wulfs-proving-grounds-$VERSION.jar wulfs-proving-grounds.jar
-          gh release create "$GITHUB_REF_NAME" --title "Wülfs Proving Grounds $VERSION" --generate-notes wulfs-proving-grounds.jar
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Wülfs Proving Grounds $VERSION" --generate-notes wulfs-proving-grounds.jar
